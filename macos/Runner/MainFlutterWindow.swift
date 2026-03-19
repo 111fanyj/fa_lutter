@@ -2,37 +2,55 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
-  override func awakeFromNib() {
-    let flutterViewController = FlutterViewController()
-    let windowFrame = self.frame
-    self.contentViewController = flutterViewController
-    self.setFrame(windowFrame, display: true)
+override func awakeFromNib() {
+  let flutterViewController = FlutterViewController()
+  let windowFrame = self.frame
 
-    self.backgroundColor = .clear
-    self.isOpaque = false
-    self.hasShadow = false
+  // 创建容器
+  let containerView = NSView(frame: windowFrame)
 
-    // Add a native view behind Flutter (as background)
-    let backgroundView = NSView(frame: windowFrame)
-    backgroundView.wantsLayer = true
-    backgroundView.layer?.backgroundColor = NSColor.systemBlue.cgColor
+  // ===== 原生背景 =====
+  let backgroundView = NSView(frame: windowFrame)
+  backgroundView.wantsLayer = true
+  backgroundView.layer?.backgroundColor = NSColor.systemBlue.cgColor
 
-    // Create a label
-    let label = NSTextField(labelWithString: "Native UI")
-    label.frame = NSRect(x: windowFrame.width / 2 - 100, y: windowFrame.height / 2 - 20, width: 200, height: 40)
-    label.font = NSFont.systemFont(ofSize: 24, weight: .bold)
-    label.textColor = .white
-    label.alignment = .center
-    backgroundView.addSubview(label)
+  // Label
+  let label = NSTextField(labelWithString: "Native UI")
+  label.frame = NSRect(
+    x: windowFrame.width / 2 - 100,
+    y: windowFrame.height / 2 - 20,
+    width: 200,
+    height: 40
+  )
+  label.font = NSFont.systemFont(ofSize: 24, weight: .bold)
+  label.textColor = .white
+  label.alignment = .center
+  backgroundView.addSubview(label)
 
-    // Add background first
-    self.contentView?.addSubview(backgroundView, positioned: .below, relativeTo: nil)
+  // ===== Flutter =====
+  self.contentViewController = flutterViewController
 
-    // Make Flutter view smaller (200x200) to see native background
-    flutterViewController.view.frame = NSRect(x: windowFrame.width / 2 - 100, y: windowFrame.height / 2 - 100, width: 200, height: 200)
+  // 设置 Flutter view 尺寸（缩小）
+  flutterViewController.view.frame = NSRect(
+    x: windowFrame.width / 2 - 100,
+    y: windowFrame.height / 2 - 100,
+    width: 500,
+    height: 500
+  )
 
-    RegisterGeneratedPlugins(registry: flutterViewController)
+  // ===== 分层添加 =====
+  containerView.addSubview(backgroundView)
+  containerView.addSubview(flutterViewController.view)
 
-    super.awakeFromNib()
-  }
+  self.contentView = containerView
+
+  // 透明窗口（可选）
+  self.backgroundColor = .clear
+  self.isOpaque = false
+  self.hasShadow = false
+
+  RegisterGeneratedPlugins(registry: flutterViewController)
+
+  super.awakeFromNib()
+}
 }
