@@ -3,70 +3,36 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
-    super.awakeFromNib()
-
-    let windowFrame = self.frame
-
-    // ================================
-    // 1️⃣ 创建 Flutter VC（但不直接当 root）
-    // ================================
     let flutterViewController = FlutterViewController()
+    let windowFrame = self.frame
+    self.contentViewController = flutterViewController
+    self.setFrame(windowFrame, display: true)
 
-    // ================================
-    // 2️⃣ 自己管理 rootView（关键）
-    // ================================
-    let rootView = NSView(frame: self.contentView!.bounds)
-    rootView.wantsLayer = true
-    self.contentView = rootView
+    self.backgroundColor = .clear
+    self.isOpaque = false
+    self.hasShadow = false
 
-    // ================================
-    // 3️⃣ 原生背景
-    // ================================
-    let backgroundView = NSView(frame: rootView.bounds)
+    // Add a native view behind Flutter (as background)
+    let backgroundView = NSView(frame: windowFrame)
     backgroundView.wantsLayer = true
     backgroundView.layer?.backgroundColor = NSColor.systemBlue.cgColor
 
-    // label
+    // Create a label
     let label = NSTextField(labelWithString: "Native UI")
-    label.frame = NSRect(
-      x: rootView.bounds.width / 2 - 100,
-      y: rootView.bounds.height / 2 - 20,
-      width: 200,
-      height: 40
-    )
+    label.frame = NSRect(x: windowFrame.width / 2 - 100, y: windowFrame.height / 2 - 20, width: 200, height: 40)
     label.font = NSFont.systemFont(ofSize: 24, weight: .bold)
     label.textColor = .white
     label.alignment = .center
-
     backgroundView.addSubview(label)
-    rootView.addSubview(backgroundView)
 
-    // ================================
-    // 4️⃣ 添加 Flutter View（悬浮）
-    // ================================
-    let flutterView = flutterViewController.view
-    flutterView.frame = NSRect(
-      x: rootView.bounds.width / 2 - 100,
-      y: rootView.bounds.height / 2 - 100,
-      width: 700,
-      height: 700
-    )
+    // Add background first
+    self.contentView?.addSubview(backgroundView, positioned: .below, relativeTo: nil)
 
-    // 防止自动拉伸覆盖
-    flutterView.autoresizingMask = []
+    // Make Flutter view smaller (200x200) to see native background
+    flutterViewController.view.frame = NSRect(x: windowFrame.width / 2 - 100, y: windowFrame.height / 2 - 100, width: 200, height: 200)
 
-    rootView.addSubview(flutterView)
-
-    // ================================
-    // 5️⃣ Window 设置透明（可选）
-    // ================================
-    self.isOpaque = false
-    self.backgroundColor = .clear
-    self.hasShadow = false
-
-    // ================================
-    // 6️⃣ 注册 Flutter 插件
-    // ================================
     RegisterGeneratedPlugins(registry: flutterViewController)
+
+    super.awakeFromNib()
   }
 }
