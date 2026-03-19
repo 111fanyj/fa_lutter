@@ -1,31 +1,44 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MainApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
+      home: NumberGrid(),
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: Colors.transparent, // 👈 关键
-        body: Center(
-          child: Container(
-            width: 100,
-            height: 100,
-            color: Colors.red,
-            child: const Center(
-              child: Text(
-                'Flutter',
-                style: TextStyle(color: Colors.white),
+    );
+  }
+}
+
+class NumberGrid extends StatelessWidget {
+  const NumberGrid({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GridView.builder(
+        padding: EdgeInsets.zero,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 5, // 每行几个数字（可改）
+          childAspectRatio: 2, // 控制格子宽高比例
+        ),
+        itemBuilder: (context, index) {
+          return Center(
+            child: Text(
+              '${index + 1}', // 递增数字
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

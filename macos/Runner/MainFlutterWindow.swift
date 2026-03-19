@@ -48,8 +48,8 @@ class MainFlutterWindow: NSWindow {
     flutterView.frame = NSRect(
       x: rootView.bounds.width / 2 - 100,
       y: rootView.bounds.height / 2 - 100,
-      width: 400,
-      height: 400
+      width: 700,
+      height: 700
     )
 
     // 防止自动拉伸覆盖
